@@ -12,6 +12,10 @@
 /.vscode
 /.zed
 /auth.json
+# Google service account keys never belong in Git
+google-keys/
+storagekeys-google.json
+*service-account*.json
 /node_modules
 /public/build
 /public/hot

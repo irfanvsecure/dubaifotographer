@@ -77,7 +77,7 @@ class McpServerTest extends TestCase
     {
         $tools = $this->rpc('tools/list')->assertOk()->json('result.tools');
 
-        $this->assertCount(44, $tools);
+        $this->assertCount(47, $tools);
         $this->assertContains('update_seo', array_column($tools, 'name'));
     }
 

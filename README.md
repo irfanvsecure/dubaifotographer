@@ -132,6 +132,14 @@ The section types and their fields are defined in `app/Support/Sections/SectionT
 | `list_redirects` / `save_redirect` / `delete_redirect` | 301/302 redirects (no chains; never over a live page) |
 | `get_settings` / `update_settings` | `site_name`, `default_meta_description`, `default_og_image`, `robots_txt`, `social_links`, `contact` (footer) |
 
+**Google Analytics and Search Console** (read only; setup below)
+
+| Tool | What it does |
+|---|---|
+| `get_analytics_summary` | GA4 active users, new users, sessions, page views and events for a period |
+| `get_analytics_report` | GA4 rows: `daily`, `channels`, `sources`, `pages` or `events` |
+| `get_search_queries` | Search Console clicks, impressions, CTR and position by query, page, date, country or device |
+
 **Safety and operations**
 
 | Tool | What it does |
@@ -156,7 +164,35 @@ The section types and their fields are defined in `app/Support/Sections/SectionT
 | `DB_*` | Database (MySQL on live, SQLite locally) |
 | `MCP_TOKEN` | Bearer token for `/api/mcp` (64+ random characters) |
 | `GA_MEASUREMENT_ID` | Google Analytics 4 ID (`G-…`); empty = no analytics |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Full path to the service account key on this server |
+| `GA4_PROPERTY_ID` | Numeric GA4 property ID, for the reports |
+| `GSC_SITE_URL` | Search Console property, exactly as named there |
 | `MAIL_*` | Booking form email |
+
+## Google Analytics and Search Console
+
+Two separate things:
+
+- `GA_MEASUREMENT_ID` puts the tracking tag on the website (it collects visits).
+- The reports read data back through the GA4 Data API and the Search Console API (`app/Support/Google`), signed in with the service account `storagekeys-analytics@astral-trees-424608-a0.iam.gserviceaccount.com`.
+
+Several websites share that account, but each hosting account keeps its own copy of the key, and each website has its own property values. Set up one server:
+
+1. Upload the JSON key to `$HOME/google-keys/storagekeys-google.json`, outside `public_html`, then `chmod 700 $HOME/google-keys` and `chmod 600 $HOME/google-keys/storagekeys-google.json`. Never commit it.
+2. In Google, give the service account **Viewer** on this site's GA4 property and add it as a **Restricted** user of this site's Search Console property. The Google Analytics Data API and Google Search Console API must be enabled in its Cloud project.
+3. Add to `.env`, with this server's own path and this site's own values:
+
+   ```
+   GOOGLE_APPLICATION_CREDENTIALS=/home/<cpanel-user>/google-keys/storagekeys-google.json
+   GA4_PROPERTY_ID=<number from GA4 Admin > Property details>
+   GSC_SITE_URL=<sc-domain:example.com or https://example.com/>
+   ```
+
+4. `composer install --no-dev --optimize-autoloader`, `php artisan config:cache`, then `php artisan google:test`.
+
+`google:test` reports sign-in and data access separately for each API, and passes only when both return data. It prints no key contents or tokens.
+
+`composer install` keeps only the Search Console part of `google/apiclient-services` (`extra` in `composer.json`). To use another Google API through that library, add its name there and reinstall the package.
 
 ## Deploy
 

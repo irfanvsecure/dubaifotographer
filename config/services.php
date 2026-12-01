@@ -28,7 +28,18 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // website tracking tag (gtag.js in layouts/app)
     'google_analytics' => env('GA_MEASUREMENT_ID', 'G-5GP3V1DHG8'),
+
+    // Reporting APIs: GA4 Data API and Search Console (App\Support\Google; php artisan google:test).
+    // All values are per server and per website, so none has a default.
+    'google' => [
+        'credentials' => env('GOOGLE_APPLICATION_CREDENTIALS'),
+        'ga4_property_id' => env('GA4_PROPERTY_ID'),
+        'gsc_site_url' => env('GSC_SITE_URL'),
+        // not a secret: the key file must belong to this account, or it is refused
+        'service_account' => env('GOOGLE_SERVICE_ACCOUNT_EMAIL', 'storagekeys-analytics@astral-trees-424608-a0.iam.gserviceaccount.com'),
+    ],
 
     'slack' => [
         'notifications' => [
