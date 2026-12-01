@@ -151,6 +151,44 @@ class McpServerTest extends TestCase
         $this->assertStringContainsString('class="svc-mobile-bar"', $html);
     }
 
+    public function test_location_pages_are_in_sections(): void
+    {
+        $slugs = ['photographer-in-abu-dhabi', ...array_map(
+            fn ($city) => "locations/photographer-in-$city",
+            ['ajman', 'al-ain', 'dubai', 'fujairah', 'ras-al-khaimah', 'sharjah', 'umm-al-quwain'],
+        )];
+        foreach ($slugs as $slug) {
+            $this->assertCount(11, $this->tool('get_page_sections', ['slug' => $slug])['data']['sections'], $slug);
+            $html = $this->get("/$slug/")->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, '<h1'), $slug);
+        }
+
+        $slug = 'locations/photographer-in-ajman';
+        $sections = fn () => collect($this->tool('get_page_sections', ['slug' => $slug])['data']['sections'])->keyBy('key');
+        $edit = fn (string $key, array $data) => $this->tool('update_page_section', [
+            'slug' => $slug, 'key' => $key, 'version' => $sections()[$key]['version'], 'data' => $data,
+        ]);
+
+        $result = $edit('intro', ['heading' => 'New Ajman heading', 'body' => '<h3>Sub heading</h3><ul><li>A point</li></ul>']);
+        $this->assertFalse($result['error'], $result['text']);
+        $this->assertFalse($edit('faq', ['items' => [['question' => 'New Ajman question?', 'answer' => '<p>Yes.</p>']]])['error']);
+        $added = $this->tool('add_page_section', [
+            'slug' => $slug, 'type' => 'loc_text', 'after' => 'permits', 'data' => ['heading' => 'Extra block', 'body' => '<p>More copy</p>'],
+        ]);
+        $this->assertFalse($added['error'], $added['text']);
+        $this->assertTrue($this->tool('add_page_section', ['slug' => $slug, 'type' => 'loc_hero', 'data' => []])['error']);
+
+        $html = $this->get("/$slug/")->assertOk()->getContent();
+        $this->assertStringContainsString('New Ajman heading', $html);
+        $this->assertStringContainsString('<h3>Sub heading</h3><ul><li>A point</li></ul>', $html);
+        $this->assertStringContainsString('Extra block', $html);
+        $this->assertStringContainsString('"name":"New Ajman question?"', $html);
+        $this->assertStringNotContainsString('Do you charge travel fees for Ajman?', $html); // old FAQ gone from page and schema
+        $this->assertSame(1, substr_count($html, '"FAQPage"'));
+        $this->assertStringContainsString('"LocalBusiness"', $html);
+        $this->assertStringContainsString(rawurlencode('a quote for a shoot in Ajman'), $html);
+    }
+
     public function test_a_page_can_have_several_schema_blocks(): void
     {
         $page = \App\Models\Page::query()->where('slug', 'about-us')->firstOrFail();

@@ -351,11 +351,111 @@ class SectionTypes
                 'label' => 'Closing booking card with quote/WhatsApp buttons',
                 'fields' => ['heading' => 'text', 'text' => 'text'],
             ],
+
+            // Location pages (location-page.css). Their WhatsApp buttons name the emirate set on loc_hero.
+            'loc_hero' => [
+                'label' => 'Location page hero on a photo: the page H1 (edit it with update_page h1), intro, quote/WhatsApp buttons, trust points (rating is shown with five stars) and the quote form. location is the emirate or city preselected in the form and named in the WhatsApp message.',
+                'fields' => [
+                    'image' => 'image',
+                    'location' => 'text',
+                    'eyebrow' => 'text',
+                    'text' => 'text',
+                    'rating' => 'text?',
+                    'proof' => ['list', 'text', 0, 5],
+                    'form_title' => 'text',
+                    'form_text' => 'text',
+                ],
+            ],
+            'loc_stats' => [
+                'label' => 'Dark strip of facts under the location hero: a large value and a short label',
+                'fields' => ['items' => ['list', ['object', ['number' => 'text', 'label' => 'text']], 1, 4]],
+            ],
+            'loc_intro' => [
+                'label' => 'Location page photo (with an optional card of points) beside the introduction and a link to the quote form',
+                'fields' => [
+                    'image' => 'image',
+                    'alt' => 'text',
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'body' => 'html',
+                    'card_title' => 'text?',
+                    'card_points' => ['list', 'text', 0, 6],
+                    'link_text' => 'text?',
+                ],
+            ],
+            'loc_services' => [
+                'label' => 'Location page service cards (image, title linking to the service page, short text) with an optional note under them',
+                'fields' => [
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'text' => 'text?',
+                    'items' => ['list', ['object', ['image' => 'image', 'alt' => 'text', 'link' => 'link', 'title' => 'text', 'text' => 'text']], 1, 16],
+                    'note' => 'html?',
+                ],
+            ],
+            'loc_steps' => [
+                'label' => 'Numbered booking steps and a button to the quote form',
+                'fields' => [
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'steps' => ['list', ['object', ['title' => 'text', 'text' => 'text']], 2, 6],
+                    'button' => 'text',
+                ],
+            ],
+            'loc_spots' => [
+                'label' => 'Popular shoot locations: introduction beside a list of places',
+                'fields' => [
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'text' => 'text?',
+                    'note' => 'html?',
+                    'items' => ['list', ['object', ['title' => 'text', 'text' => 'text']], 1, 16],
+                ],
+            ],
+            'loc_gallery' => [
+                'label' => 'Location page recent work photos; image is the thumbnail, full the larger file opened on click',
+                'fields' => [
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'text' => 'text?',
+                    'images' => ['list', ['object', ['image' => 'image', 'full' => 'image?', 'alt' => 'text']], 1, 24],
+                ],
+            ],
+            'loc_permits' => [
+                'label' => 'Location page permits and travel text beside a tall photo, with a highlighted line',
+                'fields' => [
+                    'image' => 'image',
+                    'alt' => 'text',
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'body' => 'html',
+                    'callout' => 'text?',
+                ],
+            ],
+            'loc_text' => [
+                'label' => 'Location page extra copy block: eyebrow, heading and body',
+                'fields' => ['eyebrow' => 'text?', 'heading' => 'text', 'body' => 'html'],
+            ],
+            'loc_faq' => [
+                'label' => 'Location page FAQ accordion. Its questions also feed the page FAQPage schema.',
+                'fields' => [
+                    'eyebrow' => 'text?',
+                    'heading' => 'text',
+                    'items' => ['list', ['object', ['question' => 'text', 'answer' => 'html']], 1, 20],
+                ],
+            ],
+            'loc_cta' => [
+                'label' => 'Location page closing call to action: text beside quote, WhatsApp and phone buttons',
+                'fields' => ['eyebrow' => 'text?', 'heading' => 'text', 'body' => 'html'],
+            ],
         ];
     }
 
     /** Section types whose items feed the FAQPage schema */
-    public const FAQ_TYPES = ['faq', 'svc_faq'];
+    public const FAQ_TYPES = ['faq', 'svc_faq', 'loc_faq'];
+
+    /** A page has at most one of these: they carry the H1 */
+    public const HERO_TYPES = ['home_hero', 'svc_hero', 'loc_hero'];
 
     /** For get_page_sections: the types with their fields, readable */
     public static function describe(): array

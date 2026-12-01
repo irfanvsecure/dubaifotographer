@@ -50,6 +50,39 @@
     text-underline-offset: 3px;
 }
 
+/* lists and sub-headings that edited copy may add */
+.lp-text ul {
+    margin: 0 0 1.1em;
+    padding-left: 1.2em;
+    list-style: disc;
+}
+
+.lp-text li {
+    margin-bottom: 0.4em;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+.lp-text h2,
+.lp-text h3 {
+    margin: 1.4em 0 0.5em;
+    color: var(--black);
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.lp-note {
+    margin-top: 32px;
+}
+
+.lp-block {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
 .lp-head {
     display: flex;
     align-items: flex-end;
@@ -736,8 +769,14 @@
     color: #fff;
 }
 
-.lp-cta .lp-text p {
+.lp-cta .lp-text p,
+.lp-cta .lp-text li {
     color: rgba(255, 255, 255, 0.78);
+}
+
+.lp-cta .lp-text h2,
+.lp-cta .lp-text h3 {
+    color: #fff;
 }
 
 .lp-cta .lp-text a,

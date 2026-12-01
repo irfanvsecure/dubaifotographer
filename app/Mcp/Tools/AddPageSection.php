@@ -27,7 +27,7 @@ class AddPageSection extends SectionTool
         if (! $page->sections()->exists()) {
             return Response::error('This page has no sections yet (its body is still in its Blade template), so sections cannot be added to it.');
         }
-        if ($request->get('type') === 'home_hero') {
+        if (in_array($request->get('type'), SectionTypes::HERO_TYPES, true) && $page->sections()->whereIn('type', SectionTypes::HERO_TYPES)->exists()) {
             return Response::error('A page has one hero; edit the existing one instead.');
         }
         $after = $request->get('after');
